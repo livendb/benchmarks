@@ -1,0 +1,48 @@
+[package]
+name = "livendb-benchmarks"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Open, reproducible benchmarks comparing LivenDB with other databases"
+publish = false
+
+[[bin]]
+name = "bench"
+path = "src/main.rs"
+
+[features]
+# Every system is optional so a run only builds what it measures.
+default = ["liven", "sqlite", "rocksdb", "pgvector", "qdrant", "postgres", "redis", "nats"]
+liven = ["dep:liven"]
+sqlite = ["dep:rusqlite"]
+rocksdb = ["dep:rocksdb"]
+pgvector = ["dep:tokio-postgres", "dep:pgvector"]
+qdrant = ["dep:qdrant-client"]
+postgres = ["dep:tokio-postgres"]
+redis = ["dep:redis"]
+nats = ["dep:async-nats"]
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+csv = "1"
+futures = "0.3"
+hdrhistogram = "7"
+rand = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+
+# Systems under test. Versions are pinned in Cargo.lock; the LivenDB release is
+# pinned by tag.
+liven = { git = "https://github.com/livendb/liven", tag = "v0.2.1", optional = true }
+rusqlite = { version = "0.32", features = ["bundled"], optional = true }
+rocksdb = { version = "0.22", optional = true }
+tokio-postgres = { version = "0.7", optional = true }
+pgvector = { version = "0.4", features = ["postgres"], optional = true }
+qdrant-client = { version = "1.13", optional = true }
+redis = { version = "0.27", features = ["tokio-comp", "streams"], optional = true }
+async-nats = { version = "0.38", optional = true }
+
+[profile.release]
+debug = 1

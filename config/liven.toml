@@ -1,0 +1,32 @@
+# LivenDB server config for the benchmarks.
+# Durability matches the other systems: every write is fsynced before it is
+# acknowledged. No auth and no TLS, like the other servers in docker-compose.yml.
+# Encryption is off here; workload "cost of security" (planned) measures it.
+
+[server]
+environment = "development"
+host = "0.0.0.0"
+db_port = 43121
+webui_port = 43120
+max_connections = 10000
+broadcast_capacity = 65536
+
+[storage]
+data_directory = "/var/lib/liven"
+max_segment_size_mb = 256
+sync_mode = "always"
+
+[limits]
+max_concurrent_streams = 64
+max_open_file_descriptors = 1024
+max_index_ram_mb = 8192
+max_scan_results = 10000000
+
+[security]
+mode = "none"
+
+[security.encryption]
+mode = "off"
+
+[integrity]
+external_anchor_path = "/var/lib/liven-anchor/latest.anchor"
