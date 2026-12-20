@@ -46,6 +46,9 @@ Not yet included: LanceDB in workload 3.
 Requirements: Rust 1.85+, a C/C++ toolchain and clang (RocksDB), Docker with
 Compose for workloads 3 and 4, Python 3 with `h5py` and `numpy` for datasets.
 
+On a fresh Ubuntu 24.04 machine, `./scripts/setup-ubuntu.sh` installs all of
+these, builds the harness and records the machine in `results/machine.md`.
+
 ```sh
 cargo build --release
 
