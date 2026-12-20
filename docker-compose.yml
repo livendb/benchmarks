@@ -6,8 +6,8 @@ services:
   liven:
     # Built from the pinned release tag; there is no versioned image to pull.
     build:
-      context: https://github.com/livendb/liven.git#v0.2.1
-    image: livendb-bench/liven:v0.2.1
+      context: https://github.com/livendb/liven.git#v0.2.3
+    image: livendb-bench/liven:v0.2.3
     command: ["start", "--config", "/etc/liven/bench.toml", "--no-ui"]
     volumes:
       - ./config/liven.toml:/etc/liven/bench.toml:ro
@@ -16,7 +16,7 @@ services:
     ports: ["127.0.0.1:43121:43121"]
 
   postgres:
-    image: pgvector/pgvector:0.8.0-pg17
+    image: pgvector/pgvector:1.0.0-pg18
     environment:
       POSTGRES_USER: bench
       POSTGRES_PASSWORD: bench
@@ -26,23 +26,24 @@ services:
               "-c", "shared_buffers=2GB", "-c", "maintenance_work_mem=4GB",
               "-c", "max_parallel_maintenance_workers=4"]
     shm_size: 4gb
-    volumes: [postgres-data:/var/lib/postgresql/data]
+    # Postgres 18 images keep data under /var/lib/postgresql/18/docker.
+    volumes: [postgres-data:/var/lib/postgresql]
     ports: ["127.0.0.1:5432:5432"]
 
   qdrant:
-    image: qdrant/qdrant:v1.13.4
+    image: qdrant/qdrant:v1.20.4
     volumes: [qdrant-data:/qdrant/storage]
     ports: ["127.0.0.1:6333:6333", "127.0.0.1:6334:6334"]
 
   redis:
-    image: redis:7.4.2
+    image: redis:8.12.2
     # Append-only file, fsync on every write.
     command: ["redis-server", "--appendonly", "yes", "--appendfsync", "always"]
     volumes: [redis-data:/data]
     ports: ["127.0.0.1:6379:6379"]
 
   nats:
-    image: nats:2.10.24
+    image: nats:2.15.4
     command: ["-c", "/etc/nats/bench.conf"]
     volumes:
       - ./config/nats.conf:/etc/nats/bench.conf:ro
